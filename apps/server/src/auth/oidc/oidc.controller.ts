@@ -20,6 +20,7 @@ import { IdentityLinkService } from './identity-link.service.js';
 import { AuthService } from '../auth.service.js';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
 import { LinkIdentityDto } from '../dto/link-identity.dto.js';
+import { ConfirmIdentityDto } from '../dto/confirm-identity.dto.js';
 import { requireWebOrigin } from '../utils/web-origin.js';
 import type { AuthRequest } from '../../common/auth-request.js';
 
@@ -82,6 +83,19 @@ export class OidcController {
     return { authorizationUrl: transaction.url };
   }
 
+  @Get('link/pending')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  async pendingLink(@Req() req: AuthRequest) {
+    return this.tickets.previewLink(
+      req.cookies?.mikossocial_oidc_link,
+      req.user.userId,
+      req.user.sessionId,
+    );
+  }
+
   @Post('link/confirm')
   @HttpCode(200)
   @UseGuards(JwtAuthGuard)
@@ -89,7 +103,7 @@ export class OidcController {
   @Header('Referrer-Policy', 'no-referrer')
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async confirmLink(
-    @Body() dto: LinkIdentityDto,
+    @Body() dto: ConfirmIdentityDto,
     @Req() req: AuthRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -101,6 +115,18 @@ export class OidcController {
     );
 
     const ticket = req.cookies?.mikossocial_oidc_link;
+
+    const preview = await this.tickets.previewLink(
+      ticket,
+      req.user.userId,
+      req.user.sessionId,
+    );
+
+    if (preview.confirmationId !== dto.confirmationId) {
+      throw new UnauthorizedException(
+        'Identity confirmation mismatch',
+      );
+    }
 
     const identity = await this.tickets.consumeLink(
       ticket,

@@ -186,6 +186,18 @@ export class OidcService {
     return {
       issuer: claims.iss,
       subject: claims.sub,
+      ...(transaction.intent.kind === 'link'
+        ? {
+            username:
+              typeof claims.preferred_username === 'string'
+                ? claims.preferred_username.slice(0, 128)
+                : null,
+            displayName:
+              typeof claims.name === 'string'
+                ? claims.name.slice(0, 128)
+                : null,
+          }
+        : {}),
       intent: transaction.intent,
     };
   }

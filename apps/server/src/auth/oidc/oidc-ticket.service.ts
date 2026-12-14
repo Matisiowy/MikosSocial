@@ -13,6 +13,8 @@ export interface OidcTicket {
   issuer: string;
   subject: string;
   intent: OidcIntent;
+  username?: string | null;
+  displayName?: string | null;
 }
 
 @Injectable()
@@ -98,6 +100,31 @@ export class OidcTicketService {
     await this.consume(key, raw);
 
     return identity;
+  }
+
+  async previewLink(
+    ticket: string,
+    userId: string,
+    sessionId: string,
+  ) {
+    const { key, identity } = await this.read(ticket);
+
+    if (
+      identity.intent.kind !== 'link' ||
+      identity.intent.userId !== userId ||
+      identity.intent.sessionId !== sessionId
+    ) {
+      throw new UnauthorizedException(
+        'Identity linking session mismatch',
+      );
+    }
+
+    return {
+      username: identity.username ?? null,
+      displayName: identity.displayName ?? null,
+      subject: identity.subject,
+      confirmationId: key.slice('oidc:ticket:'.length),
+    };
   }
 
   async consumeLink(

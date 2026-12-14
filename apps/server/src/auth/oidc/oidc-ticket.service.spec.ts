@@ -180,6 +180,83 @@ describe('OidcTicketService', () => {
     ).toEqual(link);
   });
 
+  it('previews verified identity without consuming ticket', async () => {
+    const identity = {
+      ...link,
+      username: 'test-user',
+      displayName: 'Test User',
+    };
+
+    const ticket = await service.issue(identity);
+
+    const preview = await service.previewLink(
+      ticket,
+      'local-user',
+      'local-session',
+    );
+
+    expect(preview).toEqual({
+      username: 'test-user',
+      displayName: 'Test User',
+      subject: identity.subject,
+      confirmationId: createHash('sha256')
+        .update(ticket)
+        .digest('hex'),
+    });
+
+    expect(redis.client.getdel).not.toHaveBeenCalled();
+
+    expect(
+      await service.consumeLink(
+        ticket,
+        'local-user',
+        'local-session',
+      ),
+    ).toEqual(identity);
+  });
+
+  it('rejects preview from another session', async () => {
+    const ticket = await service.issue(link);
+
+    await expect(
+      service.previewLink(
+        ticket,
+        'local-user',
+        'another-session',
+      ),
+    ).rejects.toThrow('Identity linking session mismatch');
+  });
+
+  it('rejects preview of a login ticket', async () => {
+    const ticket = await service.issue(login);
+
+    await expect(
+      service.previewLink(
+        ticket,
+        'local-user',
+        'local-session',
+      ),
+    ).rejects.toThrow('Identity linking session mismatch');
+  });
+
+  it('rejects preview of a consumed ticket', async () => {
+    const ticket = await service.issue(link);
+
+    await service.consumeLink(
+      ticket,
+      'local-user',
+      'local-session',
+    );
+
+    await expect(
+      service.previewLink(
+        ticket,
+        'local-user',
+        'local-session',
+      ),
+    ).rejects.toThrow('Expired identity ticket');
+  });
+
   it('allows only one concurrent consumption', async () => {
     const ticket = await service.issue(login);
 

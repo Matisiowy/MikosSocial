@@ -241,6 +241,8 @@ describe('OidcService security', () => {
       issuer,
       subject: 'identity-user-001',
       intent,
+      username: null,
+      displayName: null,
     });
   });
 
