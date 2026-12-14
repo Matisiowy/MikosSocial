@@ -1,3 +1,4 @@
+import { OidcTicketService } from './oidc/oidc-ticket.service.js';
 import { IdentityLinkService } from './oidc/identity-link.service.js';
 import { OidcService } from './oidc/oidc.service.js';
 import { OidcController } from './oidc/oidc.controller.js';
@@ -40,6 +41,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
   ],
   controllers: [AuthController, WebAuthController, OidcController],
   providers: [
+    OidcTicketService,
     IdentityLinkService,
     OidcService,
     AuthService,
