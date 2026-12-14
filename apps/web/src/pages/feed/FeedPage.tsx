@@ -8,6 +8,7 @@ import { Contacts } from '../../components/navigation/Contacts'
 import { PostComposer } from '../../components/feed/PostComposer'
 import { Avatar } from '../../components/ui/Avatar'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
+import { IdentitySettings } from '../../components/settings/IdentitySettings'
 import { useAuthStore } from '../../stores/auth.store'
 
 export function FeedPage() {
@@ -132,6 +133,8 @@ export function FeedPage() {
                   {user?.email}
                 </p>
               </div>
+
+              <IdentitySettings />
             </section>
           )}
         </main>
