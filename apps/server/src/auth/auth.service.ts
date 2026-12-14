@@ -174,6 +174,35 @@ export class AuthService implements OnModuleInit {
     return { user, ...tokens };
   }
 
+  async verifyCurrentPassword(
+    userId: string,
+    password: string,
+  ): Promise<void> {
+    const account = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        passwordHash: true,
+        status: true,
+      },
+    });
+
+    const valid = await argon2.verify(
+      account?.passwordHash ?? this.dummyHash,
+      password,
+    );
+
+    if (
+      !account ||
+      account.status !== 'ACTIVE' ||
+      !account.passwordHash ||
+      !valid
+    ) {
+      throw new UnauthorizedException(
+        'Invalid credentials',
+      );
+    }
+  }
+
   async refresh(refreshToken: string) {
     const oldHash = this.hashToken(refreshToken);
     const now = new Date();
