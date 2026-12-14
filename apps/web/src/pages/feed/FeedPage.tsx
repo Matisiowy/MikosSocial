@@ -1,84 +1,143 @@
 import { useState } from 'react'
-import { LogOut, Users, Home, MessageCircle } from 'lucide-react'
-import { useAuthStore } from '../../stores/auth.store'
-import { logout } from '../../api/auth'
-import { getApiError } from '../../api/client'
-import { Logo } from '../../components/ui/Logo'
+import { Globe, Users, Settings } from 'lucide-react'
+
+import { Navbar } from '../../components/navigation/Navbar'
+import type { Section } from '../../components/navigation/Navbar'
+import { Sidebar } from '../../components/navigation/Sidebar'
+import { Contacts } from '../../components/navigation/Contacts'
+import { PostComposer } from '../../components/feed/PostComposer'
+import { Avatar } from '../../components/ui/Avatar'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
+import { useAuthStore } from '../../stores/auth.store'
 
 export function FeedPage() {
+  const [section, navigate] = useState<Section>('home')
   const user = useAuthStore(state => state.user)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function handleLogout() {
-    setBusy(true)
-    setError('')
-
-    try {
-      await logout()
-    } catch (error) {
-      setError(getApiError(error))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const name = user?.profile?.displayName ?? user?.username ?? 'M'
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4">
-        <Logo compact />
+      <Navbar section={section} navigate={navigate} />
 
-        <div className="flex items-center gap-8 text-[var(--muted)]">
-          <Home className="text-[var(--brand)]" />
-          <Users />
-          <MessageCircle />
-        </div>
+      <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-6 px-3 py-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_280px]">
 
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
+        <Sidebar section={section} navigate={navigate} />
 
-          <button
-            onClick={handleLogout}
-            disabled={busy}
-            className="ms-icon-button"
-            aria-label="Wyloguj się"
-            title="Wyloguj się"
-          >
-            <LogOut size={20} />
-          </button>
-        </div>
-      </header>
+        <main className="mx-auto flex w-full max-w-[680px] flex-col gap-4">
 
-      <main className="mx-auto max-w-[650px] p-5">
-        <section className="ms-card p-8 text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--brand)] text-3xl font-bold text-white">
-            {user?.profile?.displayName?.[0]?.toUpperCase() ?? 'M'}
-          </div>
+          {section === 'home' && (
+            <>
+              <PostComposer />
 
-          <h1 className="text-3xl font-bold">
-            Witaj, {user?.profile?.displayName ?? user?.username}!
-          </h1>
+              <article className="ms-card overflow-hidden">
+                <div className="flex items-center gap-3 p-4">
+                  <img
+                    src="/mikossocial.svg"
+                    alt=""
+                    className="h-11 w-11 rounded-full"
+                  />
 
-          <p className="mt-2 text-[var(--muted)]">
-            @{user?.username}
-          </p>
+                  <div>
+                    <h2 className="font-semibold">MikosSocial</h2>
+                    <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
+                      Ogłoszenie aplikacji · <Globe size={12} />
+                    </div>
+                  </div>
+                </div>
 
-          <p className="mt-5">
-            Twoje konto MikosSocial jest aktywne.
-          </p>
+                <div className="px-4 pb-4 leading-relaxed">
+                  Witaj w MikosSocial! 💜
+                  <br /><br />
+                  Budujemy niezależną platformę społecznościową,
+                  na której możesz dzielić się swoim światem
+                  i pozostać w kontakcie ze znajomymi.
+                </div>
 
-          <div className="mt-6 rounded-lg bg-[var(--surface-hover)] p-4 text-sm text-[var(--muted)]">
-            Tablica aktualności jest w trakcie budowy.
-          </div>
+                <div className="flex aspect-[2/1] flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#4d3bc7] to-[#8979ff] p-8 text-center text-white">
+                  <img
+                    src="/mikossocial.svg"
+                    alt=""
+                    className="h-16 w-16"
+                  />
 
-          {error && (
-            <p role="alert" className="mt-4 text-[var(--danger)]">
-              {error}
-            </p>
+                  <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
+                    mikossocial.
+                  </h2>
+
+                  <p>Connect freely. Share your world.</p>
+                </div>
+
+                <div className="p-4 text-sm text-[var(--muted)]">
+                  Witaj w wersji pre-alpha 0.1.0
+                </div>
+              </article>
+
+              <p className="py-5 text-center text-sm text-[var(--muted)]">
+                To początek Twojej tablicy aktualności.
+              </p>
+            </>
           )}
-        </section>
-      </main>
+
+          {section === 'profile' && (
+            <section className="ms-card overflow-hidden">
+              <div className="h-48 bg-gradient-to-r from-[#4d3bc7] to-[#8979ff]" />
+
+              <div className="px-6 pb-6">
+                <div className="-mt-12 w-fit rounded-full border-4 border-[var(--surface)]">
+                  <Avatar name={name} src={user?.profile?.avatarUrl} size={100} />
+                </div>
+
+                <h1 className="mt-4 text-3xl font-bold">{name}</h1>
+                <p className="text-[var(--muted)]">@{user?.username}</p>
+
+                {user?.profile?.bio && (
+                  <p className="mt-4">{user.profile.bio}</p>
+                )}
+
+                <div className="mt-5 border-t border-[var(--border)] pt-5">
+                  <h2 className="font-semibold">Informacje</h2>
+                  <p className="mt-2 text-sm text-[var(--muted)]">
+                    Wkrótce będzie można edytować profil i dodawać zdjęcia.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {section === 'friends' && (
+            <section className="ms-card p-10 text-center">
+              <Users size={40} className="mx-auto mb-4 text-[var(--brand)]" />
+              <h1 className="text-2xl font-bold">Znajomi</h1>
+              <p className="mt-3 text-[var(--muted)]">
+                System znajomych jest w przygotowaniu.
+              </p>
+            </section>
+          )}
+
+          {section === 'settings' && (
+            <section className="ms-card p-6">
+              <div className="mb-6 flex items-center gap-3">
+                <Settings size={26} />
+                <h1 className="text-2xl font-bold">Ustawienia</h1>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-[var(--border)] py-4">
+                <span>Motyw wyglądu</span>
+                <ThemeToggle />
+              </div>
+
+              <div className="py-4">
+                <p className="font-medium">Adres e-mail</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  {user?.email}
+                </p>
+              </div>
+            </section>
+          )}
+        </main>
+
+        <Contacts />
+      </div>
     </div>
   )
 }
