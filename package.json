@@ -20,6 +20,7 @@
     "build": "npm run build:server && npm run build:web",
     "test:server": "npm run test -w @mikossocial/server",
     "lint:web": "npm run lint -w @mikossocial/web",
-    "test:auth": "node scripts/test-auth.mjs"
+    "test:auth": "node scripts/test-auth.mjs",
+    "test:web-auth": "node scripts/test-web-auth.mjs"
   }
 }
