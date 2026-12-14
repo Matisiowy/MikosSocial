@@ -66,3 +66,26 @@ export function logout() {
     announceSessionChange()
   })
 }
+
+let identityExchangePromise: Promise<AuthResponse> | null = null
+
+export function exchangeIdentity(): Promise<AuthResponse> {
+  if (identityExchangePromise) {
+    return identityExchangePromise
+  }
+
+  identityExchangePromise = withSessionLock(async () => {
+    const { data } = await publicApi.post<AuthResponse>(
+      '/auth/web/oidc/exchange',
+    )
+
+    useAuthStore.getState().setSession(data)
+    announceSessionChange()
+
+    return data
+  }).finally(() => {
+    identityExchangePromise = null
+  })
+
+  return identityExchangePromise
+}
