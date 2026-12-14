@@ -308,95 +308,22 @@ End-to-end encryption is not currently available.
 
 ## Roadmap
 
-### v0.1.0 - Foundation
+MikosSocial is being developed as part of the unified Mikos ecosystem,
+alongside MikosChat.
 
-- [ ] Monorepo and workspace configuration
-- [ ] NestJS backend foundation
-- [ ] React frontend foundation
-- [ ] PostgreSQL and Prisma integration
-- [ ] Redis integration
-- [ ] Authentication and session management
-- [ ] Shared identity integration
-- [ ] Application layout and navigation
-- [ ] Automated testing
-- [ ] CI/CD pipelines
+| Version | Milestone |
+| --- | --- |
+| v0.1 | Foundation |
+| v0.2 | Shared identity, friends and embedded MikosChat |
+| v0.3 | Profiles and news feed |
+| v0.4 | Social discovery |
+| v0.5 | Stories and communities |
+| v0.6 | Communication and media |
+| v0.7 | Privacy and administration |
+| v0.8 | Performance and applications |
+| v1.0 | Stable release |
 
-### v0.2.0 - Social Feed
-
-- [ ] News feed
-- [ ] Text posts
-- [ ] Image and video uploads
-- [ ] Post editing and deletion
-- [ ] Comments and nested replies
-- [ ] Emoji reactions
-- [ ] Post sharing
-- [ ] Saved posts
-- [ ] Hashtags and mentions
-- [ ] Post visibility controls
-
-### v0.3.0 - Profiles and Connections
-
-- [ ] User profiles
-- [ ] Profile pictures and cover photos
-- [ ] Friend requests
-- [ ] Friends and followers
-- [ ] User search and discovery
-- [ ] Online presence
-- [ ] Profile privacy controls
-- [ ] Real-time notifications
-
-### v0.4.0 - Communities
-
-- [ ] Public and private groups
-- [ ] Group discussions
-- [ ] Group administration
-- [ ] Public pages
-- [ ] Events and invitations
-- [ ] Community moderation
-- [ ] Community discovery
-
-### v0.5.0 - MikosChat Integration
-
-- [ ] Unified account experience
-- [ ] Integrated contacts sidebar
-- [ ] Floating chat windows
-- [ ] Real-time messaging integration
-- [ ] Conversation notifications
-- [ ] Voice call integration
-- [ ] Video call integration
-- [ ] Screen sharing integration
-
-### v0.6.0 - Privacy and Administration
-
-- [ ] Content reporting
-- [ ] Administration dashboard
-- [ ] Moderation workflows
-- [ ] Administrative audit logs
-- [ ] Account data export
-- [ ] Account deletion
-- [ ] Session and device management
-- [ ] Privacy improvements
-
-### v0.7.0 - Experience and Performance
-
-- [ ] Progressive Web App
-- [ ] Mobile interface improvements
-- [ ] Accessibility improvements
-- [ ] Virtualized feed rendering
-- [ ] Media optimization
-- [ ] Database query optimization
-- [ ] Improved caching
-- [ ] Internationalization
-
-### v1.0.0 - Stable Release
-
-- [ ] Production security review
-- [ ] Comprehensive integration tests
-- [ ] Load and performance testing
-- [ ] Backup and recovery validation
-- [ ] Stable API contracts
-- [ ] Complete self-hosting documentation
-- [ ] Production-ready Docker deployment
+See the [full development roadmap](docs/ROADMAP.md).
 
 ## Ecosystem
 
