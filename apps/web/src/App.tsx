@@ -1,10 +1,55 @@
 import { useEffect, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { useAuthStore } from './stores/auth.store'
-import { restoreSession } from './api/auth'
+import { restoreSession, exchangeIdentity } from './api/auth'
 import { AuthPage } from './pages/auth/AuthPage'
 import { FeedPage } from './pages/feed/FeedPage'
 import { Logo } from './components/ui/Logo'
+
+let startupPromise: Promise<void> | null = null
+
+function initializeSession(): Promise<void> {
+  if (startupPromise) return startupPromise
+
+  const url = new URL(window.location.href)
+  const identity = url.searchParams.get('identity')
+
+  startupPromise = (async () => {
+    if (identity === 'login') {
+      try {
+        await exchangeIdentity()
+      } catch {
+        sessionStorage.setItem(
+          'mikossocial-identity-error',
+          'Nie udało się zalogować przez Mikos Identity.',
+        )
+
+        await restoreSession()
+      } finally {
+        url.searchParams.delete('identity')
+        window.history.replaceState(null, '', url.toString())
+      }
+
+      return
+    }
+
+    if (identity === 'unlinked') {
+      sessionStorage.setItem(
+        'mikossocial-identity-error',
+        'Najpierw połącz konto MikosSocial z Mikos Identity.',
+      )
+
+      url.searchParams.delete('identity')
+      window.history.replaceState(null, '', url.toString())
+    }
+
+    await restoreSession()
+  })().finally(() => {
+    startupPromise = null
+  })
+
+  return startupPromise
+}
 
 export default function App() {
   const initialized = useAuthStore(state => state.initialized)
@@ -12,7 +57,7 @@ export default function App() {
   const [failed, setFailed] = useState(false)
 
   function initialize() {
-    void restoreSession().catch(() => {
+    void initializeSession().catch(() => {
       if (!useAuthStore.getState().initialized) {
         setFailed(true)
       }
