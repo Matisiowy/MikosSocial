@@ -16,13 +16,13 @@ import type { AuthRequest } from '../common/auth-request.js';
 
 @Controller('profiles')
 @UseGuards(JwtAuthGuard)
-@Header('Cache-Control', 'no-store')
 export class ProfilesController {
   constructor(
     private readonly profiles: ProfilesService,
   ) {}
 
   @Patch('me')
+  @Header('Cache-Control', 'no-store')
   updateMe(
     @Req() req: AuthRequest,
     @Body() dto: UpdateProfileDto,
@@ -34,6 +34,7 @@ export class ProfilesController {
   }
 
   @Get(':username')
+  @Header('Cache-Control', 'no-store')
   getProfile(
     @Req() req: AuthRequest,
     @Param('username') username: string,
