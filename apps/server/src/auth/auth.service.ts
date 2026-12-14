@@ -238,6 +238,41 @@ export class AuthService implements OnModuleInit {
     return { success: true };
   }
 
+  async getWebSession(sessionId: string) {
+    const session = await this.prisma.session.findFirst({
+      where: {
+        id: sessionId,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+        user: { status: 'ACTIVE' },
+      },
+      select: {
+        expiresAt: true,
+        user: { select: accountSelect },
+      },
+    });
+
+    if (!session) {
+      throw new UnauthorizedException('Invalid session');
+    }
+
+    return session;
+  }
+
+  async logoutByRefreshToken(refreshToken: string) {
+    await this.prisma.session.updateMany({
+      where: {
+        refreshTokenHash: this.hashToken(refreshToken),
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    });
+
+    return { success: true };
+  }
+
   async me(userId: string) {
     const user = await this.prisma.user.findFirst({
       where: {
