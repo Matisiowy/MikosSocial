@@ -1,3 +1,4 @@
+import { PostsModule } from './posts/posts.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -31,6 +32,7 @@ import { AuthModule } from './auth/auth.module.js';
     HealthModule,
     AuthModule,
     ProfilesModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [
