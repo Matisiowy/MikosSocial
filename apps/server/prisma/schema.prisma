@@ -56,6 +56,10 @@ model User {
   blockedUsers Block[] @relation("BlockSource")
   blockedBy    Block[] @relation("BlockTarget")
 
+  posts         Post[]
+  postComments  PostComment[]
+  postReactions PostReaction[]
+
   @@index([status])
   @@map("users")
 }
@@ -155,4 +159,74 @@ model Block {
   @@unique([blockerId, blockedId])
   @@index([blockedId])
   @@map("blocks")
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+model Post {
+  id         String     @id @default(uuid()) @db.Uuid
+  authorId   String     @db.Uuid
+  content    String     @db.VarChar(10000)
+  visibility Visibility @default(PUBLIC)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  editedAt   DateTime?
+  deletedAt  DateTime?
+
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  PostComment[]
+  reactions PostReaction[]
+
+  @@index([createdAt, id])
+  @@index([authorId, createdAt, id])
+  @@index([visibility, deletedAt, createdAt, id])
+  @@map("posts")
+}
+
+model PostComment {
+  id        String    @id @default(uuid()) @db.Uuid
+  postId    String    @db.Uuid
+  authorId  String    @db.Uuid
+  parentId  String?   @db.Uuid
+  content   String    @db.VarChar(2000)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  editedAt  DateTime?
+  deletedAt DateTime?
+
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  parent  PostComment?  @relation("CommentReplies", fields: [parentId, postId], references: [id, postId], onDelete: Cascade)
+  replies PostComment[] @relation("CommentReplies")
+
+  @@unique([id, postId])
+  @@index([postId, createdAt, id])
+  @@index([parentId, createdAt, id])
+  @@index([authorId])
+  @@map("post_comments")
+}
+
+model PostReaction {
+  id        String       @id @default(uuid()) @db.Uuid
+  postId    String       @db.Uuid
+  userId    String       @db.Uuid
+  type      ReactionType
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId, type])
+  @@index([userId])
+  @@map("post_reactions")
 }
