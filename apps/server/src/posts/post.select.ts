@@ -23,6 +23,54 @@ export function postSelect(viewerId: string) {
     author: {
       select: postAuthorSelect,
     },
+    _count: {
+      select: {
+        comments: {
+          where: {
+            deletedAt: null,
+            author: {
+              status: 'ACTIVE',
+              blockedUsers: {
+                none: { blockedId: viewerId },
+              },
+              blockedBy: {
+                none: { blockerId: viewerId },
+              },
+            },
+            OR: [
+              { parentId: null },
+              {
+                parent: {
+                  deletedAt: null,
+                  author: {
+                    status: 'ACTIVE',
+                    blockedUsers: {
+                      none: { blockedId: viewerId },
+                    },
+                    blockedBy: {
+                      none: { blockerId: viewerId },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+        reactions: {
+          where: {
+            user: {
+              status: 'ACTIVE',
+              blockedUsers: {
+                none: { blockedId: viewerId },
+              },
+              blockedBy: {
+                none: { blockerId: viewerId },
+              },
+            },
+          },
+        },
+      },
+    },
     reactions: {
       where: { userId: viewerId },
       select: { type: true },
