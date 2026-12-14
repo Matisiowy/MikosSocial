@@ -82,6 +82,87 @@ export class OidcController {
     return { authorizationUrl: transaction.url };
   }
 
+  @Post('link/confirm')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async confirmLink(
+    @Body() dto: LinkIdentityDto,
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    requireWebOrigin(req);
+
+    await this.auth.verifyCurrentPassword(
+      req.user.userId,
+      dto.password,
+    );
+
+    const ticket = req.cookies?.mikossocial_oidc_link;
+
+    const identity = await this.tickets.consumeLink(
+      ticket,
+      req.user.userId,
+      req.user.sessionId,
+    );
+
+    res.clearCookie('mikossocial_oidc_link', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      path: '/api/v1/auth/oidc',
+    });
+
+    await this.identities.link(
+      req.user.userId,
+      req.user.sessionId,
+      identity,
+    );
+
+    return {
+      status: 'identity_linked',
+      accountLinked: true,
+    };
+  }
+
+  @Post('link/cancel')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  async cancelLink(
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    requireWebOrigin(req);
+
+    const ticket = req.cookies?.mikossocial_oidc_link;
+
+    res.clearCookie('mikossocial_oidc_link', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      path: '/api/v1/auth/oidc',
+    });
+
+    if (typeof ticket === 'string') {
+      try {
+        await this.tickets.consumeLink(
+          ticket,
+          req.user.userId,
+          req.user.sessionId,
+        );
+      } catch (error) {
+        if (!(error instanceof UnauthorizedException)) {
+          throw error;
+        }
+      }
+    }
+
+    return { success: true };
+  }
+
   @Get('login')
   @Header('Cache-Control', 'no-store')
   @Header('Referrer-Policy', 'no-referrer')
