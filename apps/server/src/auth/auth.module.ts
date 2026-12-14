@@ -1,3 +1,5 @@
+import { OidcService } from './oidc/oidc.service.js';
+import { OidcController } from './oidc/oidc.controller.js';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -35,8 +37,9 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
       },
     }),
   ],
-  controllers: [AuthController, WebAuthController],
+  controllers: [AuthController, WebAuthController, OidcController],
   providers: [
+    OidcService,
     AuthService,
     JwtStrategy,
     JwtAuthGuard,
