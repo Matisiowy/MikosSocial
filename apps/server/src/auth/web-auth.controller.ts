@@ -12,6 +12,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { AuthService } from './auth.service.js';
+import { OidcTicketService } from './oidc/oidc-ticket.service.js';
 import {
   WebLoginDto,
   WebRegisterDto,
@@ -36,7 +37,10 @@ interface SessionTokens {
 
 @Controller('auth/web')
 export class WebAuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly tickets: OidcTicketService,
+  ) {}
 
   private async issueSession(
     req: Request,
@@ -110,6 +114,43 @@ export class WebAuthController {
     }
 
     return this.issueSession(req, res, tokens, remember);
+  }
+
+  @Post('oidc/exchange')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async exchangeIdentity(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    requireWebOrigin(req);
+
+    const ticket = req.cookies?.mikossocial_oidc_login;
+
+    res.clearCookie('mikossocial_oidc_login', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      path: '/api/v1/auth/web',
+    });
+
+    const identity = await this.tickets.consumeLogin(ticket);
+
+    const tokens = await this.auth.loginWithIdentity(
+      identity.issuer,
+      identity.subject,
+      req.headers['user-agent'],
+    );
+
+    const previousToken = readSessionCookie(req);
+
+    if (previousToken) {
+      await this.auth.logoutByRefreshToken(previousToken);
+    }
+
+    return this.issueSession(req, res, tokens, false);
   }
 
   @Post('refresh')

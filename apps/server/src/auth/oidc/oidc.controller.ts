@@ -15,6 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { OidcService } from './oidc.service.js';
+import { OidcTicketService } from './oidc-ticket.service.js';
 import { IdentityLinkService } from './identity-link.service.js';
 import { AuthService } from '../auth.service.js';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
@@ -26,6 +27,7 @@ import type { AuthRequest } from '../../common/auth-request.js';
 export class OidcController {
   constructor(
     private readonly oidc: OidcService,
+    private readonly tickets: OidcTicketService,
     private readonly env: ConfigService,
     private readonly auth: AuthService,
     private readonly identities: IdentityLinkService,
@@ -151,26 +153,42 @@ export class OidcController {
       binding,
     );
 
-    if (identity.intent.kind === 'link') {
-      await this.identities.link(
-        identity.intent.userId,
-        identity.intent.sessionId,
-        identity,
-      );
+    if (identity.intent.kind === 'login') {
+      const userId = await this.identities.resolve(identity);
 
-      return {
-        status: 'identity_linked',
-        accountLinked: true,
-        message: 'Mikos Identity account linked',
-      };
+      if (!userId) {
+        return res.redirect(
+          303,
+          '/?identity=unlinked',
+        );
+      }
     }
 
-    const userId = await this.identities.resolve(identity);
+    const ticket = await this.tickets.issue(identity);
 
-    return {
-      status: 'identity_verified',
-      accountLinked: Boolean(userId),
-      message: 'Mikos Identity authentication successful',
-    };
+    const linking = identity.intent.kind === 'link';
+
+    res.cookie(
+      linking
+        ? 'mikossocial_oidc_link'
+        : 'mikossocial_oidc_login',
+      ticket,
+      {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        path: linking
+          ? '/api/v1/auth/oidc'
+          : '/api/v1/auth/web',
+        maxAge: 120000,
+      },
+    );
+
+    return res.redirect(
+      303,
+      linking
+        ? '/?identity=link'
+        : '/?identity=login',
+    );
   }
 }
