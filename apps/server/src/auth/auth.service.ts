@@ -17,7 +17,7 @@ import { accountSelect } from './auth.select.js';
 const ACCESS_TTL = 900;
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;
 
-const passwordOptions = {
+const passwordOptions: argon2.HashOptions = {
   type: argon2.argon2id,
   memoryCost: 65536,
   timeCost: 3,
