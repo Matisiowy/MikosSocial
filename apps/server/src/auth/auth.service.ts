@@ -174,6 +174,46 @@ export class AuthService implements OnModuleInit {
     return { user, ...tokens };
   }
 
+  async loginWithIdentity(
+    issuer: string,
+    subject: string,
+    userAgent?: string,
+  ) {
+    const identity = await this.prisma.externalIdentity.findUnique({
+      where: {
+        issuer_subject: {
+          issuer,
+          subject,
+        },
+      },
+      select: {
+        userId: true,
+        user: {
+          select: { status: true },
+        },
+      },
+    });
+
+    if (
+      !identity ||
+      identity.user.status !== 'ACTIVE'
+    ) {
+      throw new UnauthorizedException(
+        'Linked account unavailable',
+      );
+    }
+
+    const user = await this.me(identity.userId);
+
+    const tokens = await this.createSession(
+      identity.userId,
+      'Mikos Identity',
+      userAgent,
+    );
+
+    return { user, ...tokens };
+  }
+
   async verifyCurrentPassword(
     userId: string,
     password: string,
