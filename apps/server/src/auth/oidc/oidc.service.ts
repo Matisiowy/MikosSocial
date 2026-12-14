@@ -30,7 +30,10 @@ export class OidcService {
         new URL(this.env.getOrThrow<string>('OIDC_ISSUER')),
         this.env.getOrThrow<string>('OIDC_CLIENT_ID'),
         this.env.getOrThrow<string>('OIDC_CLIENT_SECRET'),
-      ).catch(() => {
+      ).then((config) => {
+        oidc.enableNonRepudiationChecks(config);
+        return config;
+      }).catch(() => {
         this.configuration = undefined;
         throw new ServiceUnavailableException(
           'Mikos Identity unavailable',
