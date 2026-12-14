@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, ShieldCheck } from 'lucide-react'
 
 import { login, register } from '../../api/auth'
+import { loginWithIdentity } from '../../api/identity'
 import { getApiError } from '../../api/client'
 import { Logo } from '../../components/ui/Logo'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
@@ -17,7 +18,13 @@ export function AuthPage() {
   const [remember, setRemember] = useState(true)
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => {
+    try {
+      return sessionStorage.getItem('mikossocial-identity-error') ?? ''
+    } catch {
+      return ''
+    }
+  })
 
   const registering = mode === 'register'
 
@@ -28,6 +35,7 @@ export function AuthPage() {
 
     setBusy(true)
     setError('')
+    sessionStorage.removeItem('mikossocial-identity-error')
 
     try {
       if (registering) {
@@ -53,6 +61,7 @@ export function AuthPage() {
   }
 
   function switchMode() {
+    sessionStorage.removeItem('mikossocial-identity-error')
     setMode(registering ? 'login' : 'register')
     setError('')
     setPassword('')
@@ -199,6 +208,33 @@ export function AuthPage() {
                 {registering ? 'Zarejestruj się' : 'Zaloguj się'}
               </button>
             </form>
+
+            {!registering && (
+              <>
+                <div className="my-5 flex items-center gap-3">
+                  <div className="flex-1 border-t border-[var(--border)]" />
+                  <span className="text-sm text-[var(--muted)]">lub</span>
+                  <div className="flex-1 border-t border-[var(--border)]" />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    sessionStorage.removeItem('mikossocial-identity-error')
+                    loginWithIdentity()
+                  }}
+                  className="ms-button ms-secondary flex w-full items-center justify-center gap-2"
+                >
+                  <ShieldCheck size={21} className="text-[var(--brand)]" />
+                  Zaloguj przez Mikos Identity
+                </button>
+
+                <p className="mt-3 text-center text-xs text-[var(--muted)]">
+                  Jedno konto dla całego ekosystemu Mikos.
+                </p>
+              </>
+            )}
 
             <div className="my-6 border-t border-[var(--border)]" />
 
