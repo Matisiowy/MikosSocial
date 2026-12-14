@@ -36,11 +36,28 @@ export async function beginIdentityLink(
   window.location.assign(url.toString())
 }
 
+export interface PendingIdentity {
+  username: string | null
+  displayName: string | null
+  subject: string
+  confirmationId: string
+}
+
+export async function getPendingIdentity(): Promise<PendingIdentity> {
+  const { data } = await api.get<PendingIdentity>(
+    '/auth/oidc/link/pending',
+  )
+
+  return data
+}
+
 export async function confirmIdentityLink(
   password: string,
+  confirmationId: string,
 ): Promise<void> {
   await api.post('/auth/oidc/link/confirm', {
     password,
+    confirmationId,
   })
 }
 

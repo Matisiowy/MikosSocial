@@ -5,6 +5,7 @@ import { restoreSession, exchangeIdentity } from './api/auth'
 import { AuthPage } from './pages/auth/AuthPage'
 import { FeedPage } from './pages/feed/FeedPage'
 import { Logo } from './components/ui/Logo'
+import { IdentityConfirmation } from './components/settings/IdentityConfirmation'
 
 let startupPromise: Promise<void> | null = null
 
@@ -109,6 +110,34 @@ export default function App() {
         )}
       </main>
     )
+  }
+
+  const linking =
+    new URLSearchParams(window.location.search)
+      .get('identity') === 'link'
+
+  if (linking) {
+    if (!user) {
+      return (
+        <main className="flex min-h-screen flex-col items-center justify-center gap-5 p-6">
+          <Logo />
+
+          <p className="text-center text-[var(--muted)]">
+            Sesja wygasła. Zaloguj się i rozpocznij
+            łączenie kont ponownie.
+          </p>
+
+          <button
+            className="ms-button ms-primary"
+            onClick={() => window.location.replace('/')}
+          >
+            Wróć do logowania
+          </button>
+        </main>
+      )
+    }
+
+    return <IdentityConfirmation key={user.id} />
   }
 
   return user
