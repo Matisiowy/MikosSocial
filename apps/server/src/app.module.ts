@@ -1,3 +1,4 @@
+import { ProfilesModule } from './profiles/profiles.module.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AppThrottlerGuard } from './common/guards/app-throttler.guard.js';
@@ -29,6 +30,7 @@ import { AuthModule } from './auth/auth.module.js';
     RedisModule,
     HealthModule,
     AuthModule,
+    ProfilesModule,
   ],
   controllers: [AppController],
   providers: [
