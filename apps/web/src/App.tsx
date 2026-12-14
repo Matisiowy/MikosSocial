@@ -11,20 +11,16 @@ export default function App() {
   const user = useAuthStore(state => state.user)
   const [failed, setFailed] = useState(false)
 
-  async function initialize() {
-    setFailed(false)
-
-    try {
-      await restoreSession()
-    } catch {
+  function initialize() {
+    void restoreSession().catch(() => {
       if (!useAuthStore.getState().initialized) {
         setFailed(true)
       }
-    }
+    })
   }
 
   useEffect(() => {
-    void initialize()
+    initialize()
 
     function onStorage(event: StorageEvent) {
       if (event.key === 'mikossocial-session-event') {
@@ -52,7 +48,10 @@ export default function App() {
 
             <button
               className="ms-button ms-primary"
-              onClick={() => void initialize()}
+              onClick={() => {
+                setFailed(false)
+                initialize()
+              }}
             >
               Spróbuj ponownie
             </button>
