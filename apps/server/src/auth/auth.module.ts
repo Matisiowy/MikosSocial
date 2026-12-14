@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
+import { WebAuthController } from './web-auth.controller.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
@@ -34,7 +35,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
       },
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, WebAuthController],
   providers: [
     AuthService,
     JwtStrategy,
