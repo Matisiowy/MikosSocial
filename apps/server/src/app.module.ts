@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AppThrottlerGuard } from './common/guards/app-throttler.guard.js';
 import { ConfigModule } from '@nestjs/config';
 import {
   ThrottlerModule,
-  ThrottlerGuard,
 } from '@nestjs/throttler';
 
 import { AppController } from './app.controller.js';
@@ -35,7 +35,7 @@ import { AuthModule } from './auth/auth.module.js';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: AppThrottlerGuard,
     },
   ],
 })
