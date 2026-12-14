@@ -9,7 +9,16 @@ import * as oidc from 'openid-client';
 
 import { RedisService } from '../../redis/redis.service.js';
 
+export type OidcIntent =
+  | { kind: 'login' }
+  | {
+      kind: 'link';
+      userId: string;
+      sessionId: string;
+    };
+
 interface OidcTransaction {
+  intent: OidcIntent;
   verifier: string;
   nonce: string;
   browserBinding: string;
@@ -44,7 +53,9 @@ export class OidcService {
     return this.configuration;
   }
 
-  async beginLogin() {
+  async beginLogin(
+    intent: OidcIntent = { kind: 'login' },
+  ) {
     const config = await this.getConfiguration();
 
     const state = oidc.randomState();
@@ -56,6 +67,7 @@ export class OidcService {
     const browserBinding = randomBytes(32).toString('hex');
 
     const transaction: OidcTransaction = {
+      intent,
       verifier,
       nonce,
       browserBinding,
@@ -77,6 +89,9 @@ export class OidcService {
       code_challenge_method: 'S256',
       state,
       nonce,
+      ...(intent.kind === 'link'
+        ? { prompt: 'login', max_age: '0' }
+        : {}),
     });
 
     return {
@@ -121,6 +136,13 @@ export class OidcService {
       );
     }
 
+    if (
+      !transaction.intent ||
+      !['login', 'link'].includes(transaction.intent.kind)
+    ) {
+      throw new UnauthorizedException('Invalid OIDC intent');
+    }
+
     const config = await this.getConfiguration();
 
     const tokens = await oidc.authorizationCodeGrant(
@@ -147,9 +169,24 @@ export class OidcService {
       );
     }
 
+    if (transaction.intent.kind === 'link') {
+      const now = Math.floor(Date.now() / 1000);
+
+      if (
+        typeof claims.auth_time !== 'number' ||
+        claims.auth_time > now + 30 ||
+        now - claims.auth_time > 330
+      ) {
+        throw new UnauthorizedException(
+          'Fresh authentication required',
+        );
+      }
+    }
+
     return {
       issuer: claims.iss,
       subject: claims.sub,
+      intent: transaction.intent,
     };
   }
 }

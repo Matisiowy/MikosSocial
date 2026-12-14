@@ -1,5 +1,9 @@
 import {
   Controller,
+  Body,
+  Post,
+  HttpCode,
+  UseGuards,
   Get,
   Req,
   Res,
@@ -11,13 +15,70 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { OidcService } from './oidc.service.js';
+import { IdentityLinkService } from './identity-link.service.js';
+import { AuthService } from '../auth.service.js';
+import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
+import { LinkIdentityDto } from '../dto/link-identity.dto.js';
+import { requireWebOrigin } from '../utils/web-origin.js';
+import type { AuthRequest } from '../../common/auth-request.js';
 
 @Controller('auth/oidc')
 export class OidcController {
   constructor(
     private readonly oidc: OidcService,
     private readonly env: ConfigService,
+    private readonly auth: AuthService,
+    private readonly identities: IdentityLinkService,
   ) {}
+
+  @Get('status')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  async status(@Req() req: AuthRequest) {
+    return this.identities.status(
+      req.user.userId,
+      this.env.getOrThrow<string>('OIDC_ISSUER'),
+    );
+  }
+
+  @Post('link')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async link(
+    @Body() dto: LinkIdentityDto,
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    requireWebOrigin(req);
+
+    await this.auth.verifyCurrentPassword(
+      req.user.userId,
+      dto.password,
+    );
+
+    const transaction = await this.oidc.beginLogin({
+      kind: 'link',
+      userId: req.user.userId,
+      sessionId: req.user.sessionId,
+    });
+
+    res.cookie(
+      `mikossocial_oidc_${transaction.state}`,
+      transaction.browserBinding,
+      {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/api/v1/auth/oidc/callback',
+        maxAge: 300000,
+      },
+    );
+
+    return { authorizationUrl: transaction.url };
+  }
 
   @Get('login')
   @Header('Cache-Control', 'no-store')
@@ -85,11 +146,30 @@ export class OidcController {
       );
     }
 
-    await this.oidc.completeLogin(callbackUrl, binding);
+    const identity = await this.oidc.completeLogin(
+      callbackUrl,
+      binding,
+    );
+
+    if (identity.intent.kind === 'link') {
+      await this.identities.link(
+        identity.intent.userId,
+        identity.intent.sessionId,
+        identity,
+      );
+
+      return {
+        status: 'identity_linked',
+        accountLinked: true,
+        message: 'Mikos Identity account linked',
+      };
+    }
+
+    const userId = await this.identities.resolve(identity);
 
     return {
       status: 'identity_verified',
-      accountLinked: false,
+      accountLinked: Boolean(userId),
       message: 'Mikos Identity authentication successful',
     };
   }
