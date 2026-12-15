@@ -1,3 +1,4 @@
+import { SocialQueryProvider } from './providers/SocialQueryProvider'
 import { useEffect, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { useAuthStore } from './stores/auth.store'
@@ -55,6 +56,7 @@ function initializeSession(): Promise<void> {
 export default function App() {
   const initialized = useAuthStore(state => state.initialized)
   const user = useAuthStore(state => state.user)
+  const sessionId = useAuthStore(state => state.sessionId)
   const [failed, setFailed] = useState(false)
 
   function initialize() {
@@ -137,10 +139,14 @@ export default function App() {
       )
     }
 
-    return <IdentityConfirmation key={user.id} />
+    return <IdentityConfirmation key={`${user.id}:${sessionId}`} />
   }
 
   return user
-    ? <FeedPage key={user.id} />
+    ? (
+      <SocialQueryProvider key={`${user.id}:${sessionId}`}>
+        <FeedPage />
+      </SocialQueryProvider>
+    )
     : <AuthPage />
 }
