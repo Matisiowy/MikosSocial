@@ -1,5 +1,6 @@
+import { NewsFeed } from '../../components/feed/NewsFeed'
 import { useState } from 'react'
-import { Globe, Users, Settings } from 'lucide-react'
+import { Users, Settings } from 'lucide-react'
 
 import { Navbar } from '../../components/navigation/Navbar'
 import type { Section } from '../../components/navigation/Navbar'
@@ -30,52 +31,7 @@ export function FeedPage() {
             <>
               <PostComposer />
 
-              <article className="ms-card overflow-hidden">
-                <div className="flex items-center gap-3 p-4">
-                  <img
-                    src="/mikossocial.svg"
-                    alt=""
-                    className="h-11 w-11 rounded-full"
-                  />
-
-                  <div>
-                    <h2 className="font-semibold">MikosSocial</h2>
-                    <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
-                      Ogłoszenie aplikacji · <Globe size={12} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-4 pb-4 leading-relaxed">
-                  Witaj w MikosSocial! 💜
-                  <br /><br />
-                  Budujemy niezależną platformę społecznościową,
-                  na której możesz dzielić się swoim światem
-                  i pozostać w kontakcie ze znajomymi.
-                </div>
-
-                <div className="flex aspect-[2/1] flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#4d3bc7] to-[#8979ff] p-8 text-center text-white">
-                  <img
-                    src="/mikossocial.svg"
-                    alt=""
-                    className="h-16 w-16"
-                  />
-
-                  <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
-                    mikossocial.
-                  </h2>
-
-                  <p>Connect freely. Share your world.</p>
-                </div>
-
-                <div className="p-4 text-sm text-[var(--muted)]">
-                  Witaj w wersji pre-alpha 0.1.0
-                </div>
-              </article>
-
-              <p className="py-5 text-center text-sm text-[var(--muted)]">
-                To początek Twojej tablicy aktualności.
-              </p>
+              <NewsFeed />
             </>
           )}
 

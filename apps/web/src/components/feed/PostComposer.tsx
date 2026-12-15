@@ -26,7 +26,7 @@ import {
 
 import type { Visibility } from '../../types/social'
 
-const MAX_LENGTH = 5000
+const MAX_LENGTH = 10000
 
 export function PostComposer() {
   const user = useAuthStore(state => state.user)
