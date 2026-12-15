@@ -1,3 +1,4 @@
+import { CommentSection } from './CommentSection'
 import { useState } from 'react'
 
 import {
@@ -41,6 +42,7 @@ export function PostCard({ post }: Props) {
   const user = useAuthStore(state => state.user)
   const queryClient = useQueryClient()
 
+  const [commentsOpen, setCommentsOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(post.content)
@@ -276,9 +278,14 @@ export function PostCard({ post }: Props) {
           {post._count.reactions} reakcji
         </span>
 
-        <span>
+        <button
+          type="button"
+          aria-expanded={commentsOpen}
+          onClick={() => setCommentsOpen(!commentsOpen)}
+          className="hover:underline"
+        >
           {post._count.comments} komentarzy
-        </span>
+        </button>
       </div>
 
       <div className="flex gap-1 px-3 py-1">
@@ -290,14 +297,17 @@ export function PostCard({ post }: Props) {
 
         <button
           type="button"
-          disabled
-          title="Komentarze zostaną podłączone w następnym etapie"
+          aria-expanded={commentsOpen}
+          onClick={() => setCommentsOpen(!commentsOpen)}
           className="flex flex-1 items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-[var(--muted)]"
         >
           <MessageCircle size={20} />
           Komentarz
         </button>
       </div>
+      {commentsOpen && (
+        <CommentSection postId={post.id} />
+      )}
     </article>
   )
 }
