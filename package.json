@@ -23,6 +23,7 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:web-auth": "node scripts/test-web-auth.mjs",
     "test:identity": "node scripts/test-identity.mjs",
-    "test:social": "node scripts/test-social.mjs"
+    "test:social": "node scripts/test-social.mjs",
+    "dev:web:test": "npm run dev:test -w @mikossocial/web"
   }
 }
